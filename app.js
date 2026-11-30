@@ -11,7 +11,34 @@ let personUrl=null,garmentUrl=null;
 function setupUpload(inputId,imgId,setter){const input=document.getElementById(inputId),img=document.getElementById(imgId);input.addEventListener('change',()=>{const f=input.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Please choose an image file.');return}if(f.size>10*1024*1024){toast('Choose an image smaller than 10 MB.');input.value='';return}const url=URL.createObjectURL(f);setter(url);img.src=url;img.hidden=false;img.parentElement.classList.add('has-image');})}
 setupUpload('person-file','person-preview',v=>personUrl=v);
 setupUpload('garment-file','garment-preview',v=>garmentUrl=v);
-document.getElementById('preview-btn').addEventListener('click',()=>{if(!personUrl||!garmentUrl){toast('Please upload both photos first.');return}const board=document.getElementById('lookboard');board.innerHTML=`<img src="${personUrl}" alt="Your photo"><img src="${garmentUrl}" alt="Clothing item">`;document.getElementById('preview-caption-title').textContent='Your lookboard is ready.';document.getElementById('preview-caption-sub').textContent='Compare your photo and selected clothing side by side. This is not an AI garment transfer.';toast('Preview created — AI try-on is not connected yet.')});
+// Use a same-origin /api reverse proxy in production; local dev uses the API on port 3000.
+const API_BASE=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'http://localhost:3000':'';
+const previewBtn=document.getElementById('preview-btn');
+const consent=document.getElementById('ai-consent');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function readImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Could not read image'));reader.onload=()=>resolve(reader.result);reader.readAsDataURL(file)})}
+async function api(path,payload){const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'AI service unavailable');return data}
+previewBtn.addEventListener('click',async()=>{
+  const person=document.getElementById('person-file').files?.[0],garment=document.getElementById('garment-file').files?.[0];
+  if(!person||!garment){toast('Please upload both photos first.');return}
+  if(!consent.checked){toast('Please consent to sending these images for AI processing.');return}
+  previewBtn.disabled=true;previewBtn.textContent='Generating AI try-on…';
+  const caption=document.getElementById('preview-caption-sub');
+  try{
+    const [personData,garmentData]=await Promise.all([readImage(person),readImage(garment)]);
+    let prediction=await api('/api/tryon',{person:personData,garment:garmentData});
+    for(let attempt=0;attempt<30&&['starting','processing'].includes(prediction.status);attempt++){
+      await sleep(2000);prediction=await api('/api/tryon/status',{id:prediction.id});
+    }
+    if(prediction.status!=='succeeded'||!prediction.image)throw new Error(prediction.status==='failed'?'AI try-on could not complete':'AI try-on timed out');
+    const board=document.getElementById('lookboard');board.replaceChildren();
+    const img=document.createElement('img');img.src=prediction.image;img.alt='AI-generated virtual outfit try-on';img.referrerPolicy='no-referrer';board.appendChild(img);
+    document.getElementById('preview-caption-title').textContent='Your AI try-on is ready.';
+    caption.textContent='AI-generated preview: the result may not perfectly reflect real garment fit.';
+    toast('Your AI try-on is ready.');
+  }catch(error){caption.textContent=error.message;toast(error.message)}
+  finally{previewBtn.disabled=false;previewBtn.textContent='Generate AI try-on ↗'}
+});
 
 const palettes={
  warm:{name:'Warm & grounded',desc:'Soft warmth, golden neutrals and rich accents.',colors:[['Oat','#E7D5B8'],['Honey','#C99B50'],['Terracotta','#B96D4E'],['Cocoa','#72523D']],combos:[['Soft everyday',['#E7D5B8','#C99B50','#72523D']],['Warm contrast',['#B96D4E','#F4EBDD','#34312B']],['Golden hour',['#C99B50','#8D6848','#E7D5B8']]]},
