@@ -1,0 +1,10 @@
+{
+  "name": "TONEVA — Your Personal Fashion AI",
+  "short_name": "TONEVA",
+  "description": "Discover, Try, Style.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4ebdd",
+  "theme_color": "#171717",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
