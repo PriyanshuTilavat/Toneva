@@ -58,8 +58,8 @@
           <label class="upload-box" for="person-file" id="person-drop"><input id="person-file" type="file" accept="image/*"><span class="upload-symbol">＋</span><b>Upload your photo</b><small>JPG, PNG or WEBP</small><img id="person-preview" alt="Your selected photo preview" hidden></label>
           <div class="panel-title garment-title"><span>02</span><div><b>Clothing item</b><small>Choose an outfit image</small></div></div>
           <label class="upload-box garment-upload" for="garment-file"><input id="garment-file" type="file" accept="image/*"><span class="upload-symbol">＋</span><b>Upload clothing image</b><small>JPG, PNG or WEBP</small><img id="garment-preview" alt="Selected clothing preview" hidden></label>
-          <div class="privacy-line">▣ Your photos stay in this browser preview. They are not sent to an AI service.</div>
-          <button class="btn btn-dark full" id="preview-btn">Create outfit preview <span>↗</span></button>
+          <div class="privacy-line">▣ Your photos will be sent to the Toneva AI server and its configured AI provider only when you choose to generate a try-on.</div><label class="privacy-line"><input type="checkbox" id="ai-consent"> I agree to send these two photos to the AI provider for virtual try-on processing.</label>
+          <button class="btn btn-dark full" id="preview-btn">Generate AI try-on <span>↗</span></button>
         </div>
         <div class="preview-panel">
           <div class="preview-top"><b>YOUR LOOKBOARD</b><span class="pill">PREVIEW MODE</span></div>
@@ -67,7 +67,7 @@
           <div class="preview-caption"><b id="preview-caption-title">Ready when you are.</b><small id="preview-caption-sub">Your selected images will appear here for comparison.</small></div>
         </div>
       </div>
-      <div class="notice"><b>About AI Try-On</b><p>This version creates a working image preview, not a realistic AI garment transfer. Real virtual try-on needs a secure server and a connected AI provider. Never place private API keys in this website.</p></div>
+      <div class="notice"><b>About AI Try-On</b><p>AI generation requires a configured backend and compatible provider model. Uploaded images are sent to the provider only with your consent. Results are AI-generated and may be inaccurate.</p></div>
     </section>
 
     <section class="page" id="page-colours">
