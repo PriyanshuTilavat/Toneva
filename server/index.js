@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 const PORT = Number(process.env.PORT || 3000);
 const ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:8000';
 const REPLICATE = 'https://api.replicate.com/v1';
-const MAX_BODY = 22 * 1024 * 1024;
+const MAX_BODY = 32 * 1024 * 1024;
 const fail = (res, status, message) => reply(res, status, { error: message });
 function reply(res, status, payload) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store',
